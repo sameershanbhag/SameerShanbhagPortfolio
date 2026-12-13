@@ -1,5 +1,5 @@
 {
-  "title": "Hybrid search is the easy part: a guide to RAG over case studies and spreadsheets",
+  "title": "What building a Research Assistant taught me about RAG",
   "description": "A practical guide to cleaning, chunking, BM25, HNSW, Reciprocal Rank Fusion, recency, prompt ordering, access control and the UX that makes people actually use a RAG system.",
   "date": "2026-12-13",
   "tags": ["rag", "search", "milvus", "llm"],
