@@ -5,6 +5,18 @@
   align-items: center;
 }
 
+/* Fixed-width logo column + a content column that always fills the rest,
+   so every degree card lines up regardless of how long its text is. */
+.degree-card-logo {
+  flex: 0 0 auto;
+  margin-right: 10px;
+}
+
+.degree-card-content {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
 .card-title {
   font-family: "Google Sans Medium";
   font-size: 23px;
@@ -141,8 +153,12 @@
     width: 200px;
   }
 
-  .card-body {
-    width: 100% !important;
+  .degree-card-logo {
+    margin-right: 0;
+  }
+
+  .degree-card-content {
+    width: 100%;
   }
 
   .card-title {

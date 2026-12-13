@@ -87,7 +87,19 @@
   }
 }
 
+/* Fixed logo column + a content column that always fills the rest of the
+   row, so every card is the same width no matter how long its text is. */
+.experience-card-logo-wrap {
+  flex: 0 0 auto;
+}
+
+.experience-card-content {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
 .experience-card {
+  flex: 1 1 auto;
   min-width: 350px;
   /* height: 170px; */
   border-radius:10px;
@@ -323,6 +335,10 @@ transition: all 0.3s ease-in-out 0s;
 
   .experience-list-item {
       flex-direction: column;
+  }
+
+  .experience-card-content {
+      width: 100%;
   }
 
   .experience-card-logo {
