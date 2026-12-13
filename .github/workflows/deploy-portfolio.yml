@@ -1,0 +1,71 @@
+name: Deploy portfolio to sameershanbhag.com
+
+# Builds the Vite portfolio and publishes it into the root of the
+# sameershanbhag.github.io repo, which GitHub Pages serves at the apex
+# domain. The blog has its own workflow (deploy-blog.yml) and lives under
+# blogs/ in that repo; this workflow never touches it.
+
+on:
+  push:
+    branches: [master]
+    paths-ignore:
+      - "blog/**"
+      - ".github/workflows/deploy-blog.yml"
+      - "**/*.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Shared with deploy-blog.yml so the two never push to the site repo at once.
+concurrency:
+  group: site-repo-deploy
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - run: npm ci
+      - run: npm run build
+
+      - name: Check out the site repo
+        uses: actions/checkout@v7
+        with:
+          repository: sameershanbhag/sameershanbhag.github.io
+          ref: master
+          path: site
+          ssh-key: ${{ secrets.ACTIONS_DEPLOY_KEY }}
+
+      # Copy the build over the site root. Root-level files only ever get
+      # added or replaced, so blogs/, CNAME, .nojekyll and service-worker.js
+      # stay as they are. assets/ and icons/ belong to the portfolio alone,
+      # so they are mirrored exactly to drop old hashed bundles.
+      - name: Copy build into the site repo
+        run: |
+          rsync -a --exclude assets --exclude icons build/ site/
+          rsync -a --delete build/assets/ site/assets/
+          rsync -a --delete build/icons/ site/icons/
+
+      - name: Commit and push
+        working-directory: site
+        env:
+          SOURCE_SHA: ${{ github.sha }}
+          SOURCE_REPO: ${{ github.repository }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Built site is identical to what is live; nothing to deploy."
+            exit 0
+          fi
+          git commit -m "portfolio: deploy ${SOURCE_SHA}" -m "${SOURCE_REPO}@${SOURCE_SHA}"
+          git push origin master
